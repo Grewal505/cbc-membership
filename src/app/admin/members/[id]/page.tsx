@@ -5,6 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { effectiveStatus } from "@/lib/status";
 import { publicUrl } from "@/lib/urls";
 import CopyButton from "./CopyButton";
+import ConfirmForm from "./ConfirmForm";
+import { archiveMember, restoreMember } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -15,15 +17,19 @@ export default async function MemberDetail({
                                                searchParams,
                                            }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ created?: string }>;
+    searchParams: Promise<{ created?: string; saved?: string }>;
 }) {
     await requireAdmin();
     const { id } = await params;
-    const { created } = await searchParams;
+    const { created, saved } = await searchParams;
     if (!UUID.test(id)) notFound();
 
     const db = createAdminClient();
-    const { data: m } = await db.from("members").select("*").eq("id", id).maybeSingle();
+    const { data: m } = await db
+        .from("members")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
     if (!m) notFound();
 
     const url = publicUrl(m.public_token);
@@ -35,15 +41,42 @@ export default async function MemberDetail({
                     Member created successfully.
                 </div>
             )}
+            {saved && (
+                <div className="rounded border border-green-300 bg-green-50 p-3 text-green-900">
+                    Changes saved.
+                </div>
+            )}
+            {m.archived_at && (
+                <div className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+                    This member is archived. Their public page shows as inactive.
+                </div>
+            )}
 
             <h1 className="text-2xl font-semibold">{m.full_name}</h1>
 
             <dl className="space-y-2 rounded-lg bg-white p-4 text-sm shadow">
-                <div><dt className="text-neutral-500">Membership ID</dt><dd className="font-mono text-lg">{m.membership_id}</dd></div>
-                <div><dt className="text-neutral-500">Status</dt><dd className="capitalize">{effectiveStatus(m)}</dd></div>
-                <div><dt className="text-neutral-500">Valid</dt><dd>{m.activated_on} to {m.expires_on}</dd></div>
-                <div><dt className="text-neutral-500">Email</dt><dd>{m.email}</dd></div>
-                <div><dt className="text-neutral-500">Mobile</dt><dd>{m.phone}</dd></div>
+                <div>
+                    <dt className="text-neutral-500">Membership ID</dt>
+                    <dd className="font-mono text-lg">{m.membership_id}</dd>
+                </div>
+                <div>
+                    <dt className="text-neutral-500">Status</dt>
+                    <dd className="capitalize">{effectiveStatus(m)}</dd>
+                </div>
+                <div>
+                    <dt className="text-neutral-500">Valid</dt>
+                    <dd>
+                        {m.activated_on} to {m.expires_on}
+                    </dd>
+                </div>
+                <div>
+                    <dt className="text-neutral-500">Email</dt>
+                    <dd>{m.email}</dd>
+                </div>
+                <div>
+                    <dt className="text-neutral-500">Mobile</dt>
+                    <dd>{m.phone}</dd>
+                </div>
             </dl>
 
             <div className="space-y-2 rounded-lg bg-white p-4 text-sm shadow">
@@ -54,11 +87,39 @@ export default async function MemberDetail({
                     <CopyButton text={url} label="Copy NFC URL" />
                 </div>
                 <p className="text-xs text-neutral-500">
-                    The NFC card stores this link only. Never write private details to the card.
+                    The NFC card stores this link only. Never write private details to
+                    the card.
                 </p>
             </div>
 
-            <Link href="/admin/members" className="underline">Back to members</Link>
+            <div className="flex flex-wrap gap-2">
+                <Link
+                    href={`/admin/members/${m.id}/edit`}
+                    className="rounded bg-green-800 px-3 py-1 text-sm text-white"
+                >
+                    Edit
+                </Link>
+                {m.archived_at ? (
+                    <ConfirmForm
+                        action={restoreMember}
+                        id={m.id}
+                        label="Restore member"
+                        message="Restore this member? Their public page will show their normal status again."
+                    />
+                ) : (
+                    <ConfirmForm
+                        action={archiveMember}
+                        id={m.id}
+                        label="Archive member"
+                        danger
+                        message="Archive this member? Their public page will show as inactive. Their record is kept and you can restore them later."
+                    />
+                )}
+            </div>
+
+            <Link href="/admin/members" className="underline">
+                Back to members
+            </Link>
         </div>
     );
 }

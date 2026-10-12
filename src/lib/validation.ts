@@ -24,3 +24,31 @@ export const memberSchema = z.object({
         .transform(normalizePhone)
         .refine((v) => /^[6-9]\d{9}$/.test(v), "Enter a valid 10-digit mobile number"),
 });
+
+function isIsoDate(v: string) {
+    return (
+        /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+        new Date(v + "T00:00:00Z").toISOString().slice(0, 10) === v
+    );
+}
+
+export const editSchema = memberSchema
+    .extend({
+        status: z.enum(["active", "inactive", "expired", "suspended"]),
+        activated_on: z.string().refine(isIsoDate, "Enter a valid date"),
+        expires_on: z.string().refine(isIsoDate, "Enter a valid date"),
+        display_name: z
+            .string()
+            .trim()
+            .max(60, "Display name is too long")
+            .transform((v) => v || null),
+        tagline: z
+            .string()
+            .trim()
+            .max(160, "Tagline must be 160 characters or fewer")
+            .transform((v) => v || null),
+    })
+    .refine((d) => d.expires_on >= d.activated_on, {
+        message: "Expiry must be on or after the activation date",
+        path: ["expires_on"],
+    });
