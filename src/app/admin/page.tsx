@@ -1,46 +1,75 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { effectiveStatus } from "@/lib/status";
+import { effectiveStatus, todayIST } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
-export default async function MembersPage({
-                                              searchParams,
-                                          }: {
-    searchParams: Promise<{ q?: string; archived?: string }>;
-}) {
-    await requireAdmin();
-    const { q = "", archived } = await searchParams;
-    const term = q.replace(/[,()%*\\]/g, " ").trim();
+function addDays(iso: string, days: number) {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+}
 
+function Stat({
+                  label,
+                  value,
+                  href,
+              }: {
+    label: string;
+    value: number;
+    href?: string;
+}) {
+    const body = (
+        <div className="rounded-lg bg-white p-4 shadow">
+            <p className="text-sm text-neutral-500">{label}</p>
+            <p className="mt-1 text-3xl font-semibold">{value}</p>
+        </div>
+    );
+    return href ? <Link href={href}>{body}</Link> : body;
+}
+
+export default async function AdminHome() {
+    await requireAdmin();
     const db = createAdminClient();
-    let query = db
+
+    const { data: members } = await db
         .from("members")
         .select(
-            "id, membership_id, full_name, phone, status, expires_on, archived_at"
+            "id, membership_id, full_name, status, expires_on, archived_at, created_at"
         )
-        .order("member_number", { ascending: false })
-        .limit(200);
+        .is("archived_at", null)
+        .order("created_at", { ascending: false })
+        .limit(1000);
 
-    query = archived
-        ? query.not("archived_at", "is", null)
-        : query.is("archived_at", null);
+    const { count: archivedCount } = await db
+        .from("members")
+        .select("*", { count: "exact", head: true })
+        .not("archived_at", "is", null);
 
-    if (term) {
-        query = query.or(
-            `full_name.ilike.%${term}%,membership_id.ilike.%${term}%,phone.ilike.%${term}%`
-        );
-    }
+    const { count: partnerCount } = await db
+        .from("partners")
+        .select("*", { count: "exact", head: true });
 
-    const { data: members, error } = await query;
+    const list = members ?? [];
+    const today = todayIST();
+    const soon = addDays(today, 30);
+
+    const active = list.filter((m) => effectiveStatus(m) === "active");
+    const expired = list.filter((m) => effectiveStatus(m) === "expired");
+    const inactive = list.filter((m) => {
+        const s = effectiveStatus(m);
+        return s === "inactive" || s === "suspended";
+    });
+    const expiringSoon = active
+        .filter((m) => m.expires_on <= soon)
+        .sort((a, b) => a.expires_on.localeCompare(b.expires_on));
+    const recent = list.slice(0, 5);
 
     return (
-        <div>
+        <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-semibold">
-                    {archived ? "Archived members" : "Members"}
-                </h1>
+                <h1 className="text-2xl font-semibold">Dashboard</h1>
                 <Link
                     href="/admin/members/new"
                     className="rounded bg-green-800 px-3 py-2 text-sm font-medium text-white"
@@ -49,60 +78,61 @@ export default async function MembersPage({
                 </Link>
             </div>
 
-            <form className="mt-4">
-                {archived && <input type="hidden" name="archived" value="1" />}
-                <input
-                    name="q"
-                    defaultValue={q}
-                    placeholder="Search name, CBC-001 or mobile"
-                    className="w-full max-w-md rounded border border-neutral-300 p-2"
-                />
-            </form>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                <Stat label="Total members" value={list.length} href="/admin/members" />
+                <Stat label="Active" value={active.length} />
+                <Stat label="Expired" value={expired.length} />
+                <Stat label="Inactive or suspended" value={inactive.length} />
+                <Stat label="Expiring in 30 days" value={expiringSoon.length} />
+                <Stat label="Partners" value={partnerCount ?? 0} />
+            </div>
 
-            <Link
-                href={archived ? "/admin/members" : "/admin/members?archived=1"}
-                className="mt-2 inline-block text-sm underline"
-            >
-                {archived ? "Show active members" : "Show archived members"}
-            </Link>
-
-            {error && <p className="mt-4 text-red-600">Could not load members.</p>}
-
-            <div className="mt-4 overflow-x-auto rounded-lg bg-white shadow">
-                <table className="w-full text-left text-sm">
-                    <thead className="border-b bg-neutral-100">
-                    <tr>
-                        <th className="p-3">ID</th>
-                        <th className="p-3">Name</th>
-                        <th className="p-3">Mobile</th>
-                        <th className="p-3">Status</th>
-                        <th className="p-3">Expires</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {members?.map((m) => (
-                        <tr key={m.id} className="border-b last:border-0">
-                            <td className="p-3">
+            <div className="grid gap-4 md:grid-cols-2">
+                <section className="rounded-lg bg-white p-4 shadow">
+                    <h2 className="font-semibold">Recently added</h2>
+                    <ul className="mt-2 divide-y text-sm">
+                        {recent.map((m) => (
+                            <li key={m.id} className="flex justify-between py-2">
                                 <Link className="underline" href={`/admin/members/${m.id}`}>
                                     {m.membership_id}
                                 </Link>
-                            </td>
-                            <td className="p-3">{m.full_name}</td>
-                            <td className="p-3">{m.phone}</td>
-                            <td className="p-3 capitalize">{effectiveStatus(m)}</td>
-                            <td className="p-3">{m.expires_on}</td>
-                        </tr>
-                    ))}
-                    {members?.length === 0 && (
-                        <tr>
-                            <td className="p-3 text-neutral-500" colSpan={5}>
-                                No members found.
-                            </td>
-                        </tr>
-                    )}
-                    </tbody>
-                </table>
+                                <span>{m.full_name}</span>
+                            </li>
+                        ))}
+                        {recent.length === 0 && (
+                            <li className="py-2 text-neutral-500">No members yet.</li>
+                        )}
+                    </ul>
+                </section>
+
+                <section className="rounded-lg bg-white p-4 shadow">
+                    <h2 className="font-semibold">Expiring soon</h2>
+                    <ul className="mt-2 divide-y text-sm">
+                        {expiringSoon.slice(0, 5).map((m) => (
+                            <li key={m.id} className="flex justify-between py-2">
+                                <Link className="underline" href={`/admin/members/${m.id}`}>
+                                    {m.membership_id}
+                                </Link>
+                                <span>
+                  {m.full_name} · {m.expires_on}
+                </span>
+                            </li>
+                        ))}
+                        {expiringSoon.length === 0 && (
+                            <li className="py-2 text-neutral-500">
+                                Nothing expiring in the next 30 days.
+                            </li>
+                        )}
+                    </ul>
+                </section>
             </div>
+
+            <p className="text-xs text-neutral-500">
+                Archived members ({archivedCount ?? 0}) are not counted above.{" "}
+                <Link className="underline" href="/admin/members?archived=1">
+                    View archived
+                </Link>
+            </p>
         </div>
     );
 }
