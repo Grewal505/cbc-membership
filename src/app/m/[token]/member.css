@@ -1,0 +1,474 @@
+/* Theme tokens. --h is the accent hue (set by the chosen accent). Dark is the default. */
+.cbc {
+    --h: 153;
+    --font-display: "Anton";
+    --font-mono: "JetBrains Mono";
+    font-synthesis: none;
+
+    --page: hsl(var(--h) 80% 6%);
+    --panel: hsl(var(--h) 70% 10%);
+    --ink: hsl(var(--h) 100% 96%);
+    --muted: hsl(var(--h) 35% 68%);
+    --accent: hsl(var(--h) 100% 74%);
+    --line: hsl(var(--h) 100% 74% / 0.22);
+    --grid: hsl(var(--h) 100% 74% / 0.06);
+    --glow: hsl(var(--h) 100% 74% / 0.16);
+    --shadow: #000;
+    --tape-bg: var(--accent);
+    --tape-ink: var(--page);
+
+    /* Status colors stay fixed so a status always reads the same. */
+    --ok: #7dffc4;
+    --warn: #ffc857;
+    --bad: #ff7a6b;
+
+    /* The card stays deep in both modes. */
+    --card-top: hsl(var(--h) 75% 20%);
+    --card-bottom: hsl(var(--h) 80% 12.5%);
+    --card-ink: hsl(var(--h) 100% 96%);
+    --card-accent: hsl(var(--h) 100% 74%);
+    --card-muted: hsl(var(--h) 45% 74%);
+    --card-line: hsl(var(--h) 100% 74% / 0.35);
+
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 1.25rem 1.1rem 2.5rem;
+    color: var(--ink);
+    font-family: var(--font-mono), ui-monospace, Menlo, Consolas, monospace;
+    background:
+            radial-gradient(60rem 28rem at 50% -8rem, var(--glow), transparent 70%),
+            linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+            linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+            var(--page);
+    overflow-x: clip;
+}
+
+.cbc[data-theme="light"] {
+    --page: hsl(var(--h) 55% 90%);
+    --panel: hsl(var(--h) 70% 97%);
+    --ink: hsl(var(--h) 85% 9%);
+    --muted: hsl(var(--h) 40% 29%);
+    --accent: hsl(var(--h) 90% 22%);
+    --line: hsl(var(--h) 90% 15% / 0.28);
+    --grid: hsl(var(--h) 90% 15% / 0.07);
+    --glow: hsl(var(--h) 90% 30% / 0.14);
+    --shadow: hsl(var(--h) 85% 9%);
+    --tape-bg: hsl(var(--h) 85% 9%);
+    --tape-ink: hsl(var(--h) 100% 74%);
+    --ok: #086b41;
+    --warn: #8a5a00;
+    --bad: #b3261e;
+}
+
+.cbc :where(h1, p, dl, dd) {
+    margin: 0;
+}
+
+/* Outlined watermark */
+.cbc::before {
+    content: "CBC";
+    position: fixed;
+    left: -3vw;
+    bottom: -6vw;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    font-size: 62vw;
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--line);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+
+.cbc-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 27rem;
+    margin: 0 auto;
+}
+
+/* Top bar */
+.cbc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.cbc-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.cbc-mark {
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    font-size: 1.4rem;
+    line-height: 1;
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--accent);
+    color: var(--page);
+    transform: rotate(-3deg);
+}
+.cbc-brand-name {
+    font-size: 0.78rem;
+    line-height: 1.15;
+    color: var(--muted);
+}
+
+/* Theme picker */
+.cbc-pick {
+    position: relative;
+    z-index: 5;
+}
+.cbc-pick summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 0.75rem;
+    list-style: none;
+    cursor: pointer;
+}
+.cbc-pick summary::-webkit-details-marker {
+    display: none;
+}
+.cbc-pick summary:hover,
+.cbc-pick[open] summary {
+    border-color: var(--accent);
+}
+.cbc-pick-dot {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+}
+.cbc-pick-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    width: 15.5rem;
+    padding: 1rem;
+    border: 2px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--panel);
+    box-shadow: 5px 5px 0 var(--shadow);
+}
+.cbc-pick-title {
+    margin-bottom: 0.6rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.cbc-pick-gap {
+    margin-top: 1.1rem;
+}
+.cbc-swatches {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+}
+.cbc-sw {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: hsl(var(--sw) 95% 60%);
+    cursor: pointer;
+}
+.cbc-sw[aria-pressed="true"] {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--panel);
+}
+.cbc-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+.cbc-mode {
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.45rem;
+    border: 2px solid var(--line);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+.cbc-mode[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--page);
+}
+.cbc-pick summary:focus-visible,
+.cbc-sw:focus-visible,
+.cbc-mode:focus-visible,
+.cbc-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Card */
+.cbc-card {
+    position: relative;
+    margin-top: 1.5rem;
+    overflow: hidden;
+    border: 2px solid var(--card-line);
+    border-radius: 1.4rem;
+    background: linear-gradient(160deg, var(--card-top), var(--card-bottom) 70%);
+    color: var(--card-ink);
+    box-shadow: 8px 8px 0 var(--shadow);
+}
+.cbc-circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--card-accent);
+    opacity: 0.22;
+    pointer-events: none;
+}
+.cbc-card-top {
+    position: relative;
+    padding: 1.4rem 1.4rem 1.7rem;
+}
+.cbc-card-tag {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: var(--card-muted);
+}
+.cbc-name {
+    margin-top: 2.2rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2.8rem, 15vw, 4.4rem);
+    line-height: 0.88;
+    overflow-wrap: anywhere;
+}
+.cbc-name--long {
+    font-size: clamp(2.1rem, 10.5vw, 3.1rem);
+}
+.cbc-tagline {
+    margin-top: 1rem;
+    max-width: 32ch;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--card-muted);
+}
+
+/* Perforation with side notches */
+.cbc-perf {
+    position: relative;
+    height: 0;
+    border-top: 2px dashed var(--card-line);
+}
+.cbc-perf::before,
+.cbc-perf::after {
+    content: "";
+    position: absolute;
+    top: -15px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--page);
+    border: 2px solid var(--card-line);
+}
+.cbc-perf::before {
+    left: -16px;
+}
+.cbc-perf::after {
+    right: -16px;
+}
+
+.cbc-card-bottom {
+    position: relative;
+    display: grid;
+    gap: 1.1rem;
+    padding: 1.4rem 1.4rem 2.4rem;
+}
+.cbc-id-label {
+    font-size: 0.75rem;
+    color: var(--card-muted);
+}
+.cbc-id {
+    margin-top: 0.15rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    font-size: 2.7rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--card-accent);
+}
+.cbc-valid-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: var(--card-muted);
+}
+.cbc-valid-row strong {
+    color: var(--card-ink);
+    font-weight: 500;
+}
+.cbc-bar {
+    height: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-line);
+    background: rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+.cbc-bar > span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(
+            135deg,
+            var(--card-accent) 0 8px,
+            hsl(var(--h) 100% 74% / 0.55) 8px 16px
+    );
+}
+.cbc-left {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--card-muted);
+}
+
+/* Status stamp */
+.cbc-stamp-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    margin: -1.6rem 0.9rem 0 0;
+}
+.cbc-stamp {
+    transform: rotate(-6deg);
+    padding: 0.35rem 0.9rem 0.3rem;
+    border: 3px solid var(--tone);
+    border-radius: 0.35rem;
+    background: var(--page);
+    color: var(--tone);
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    font-size: 1.9rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    box-shadow: 4px 4px 0 var(--shadow);
+}
+[data-tone="ok"] {
+    --tone: var(--ok);
+}
+[data-tone="warn"] {
+    --tone: var(--warn);
+}
+[data-tone="bad"] {
+    --tone: var(--bad);
+}
+
+/* Terminal readout */
+.cbc-term {
+    margin-top: 1.4rem;
+    padding: 1rem 1.1rem;
+    border: 2px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--panel);
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+.cbc-term-cmd {
+    color: var(--muted);
+}
+.cbc-term-cmd b {
+    color: var(--accent);
+    font-weight: 700;
+}
+.cbc-term-row {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 0.5rem;
+}
+.cbc-term-row dt {
+    color: var(--muted);
+}
+.cbc-term-status {
+    color: var(--tone);
+    font-weight: 700;
+}
+.cbc-term-note {
+    margin-top: 0.6rem;
+    line-height: 1.5;
+}
+
+/* Scrolling tape */
+.cbc-tape {
+    width: 120vw;
+    margin: 2rem 0 0 calc(50% - 60vw);
+    transform: rotate(-2.5deg);
+    background: var(--tape-bg);
+    color: var(--tape-ink);
+    border-block: 2px solid var(--shadow);
+    overflow: hidden;
+}
+.cbc-tape-track {
+    display: flex;
+    width: max-content;
+    animation: cbc-slide 24s linear infinite;
+}
+.cbc-tape-group {
+    display: flex;
+}
+.cbc-tape-group span {
+    padding: 0.55rem 1.2rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+@keyframes cbc-slide {
+    to {
+        transform: translateX(-25%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cbc-tape-track {
+        animation: none;
+    }
+}
+
+/* Footer */
+.cbc-foot {
+    margin-top: 2.4rem;
+}
+.cbc-slogan {
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 11vw, 3rem);
+    line-height: 0.92;
+}
+.cbc-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding-bottom: 0.15rem;
+    color: var(--ink);
+    font-size: 0.85rem;
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+}
+.cbc-fine {
+    margin-top: 1.6rem;
+    max-width: 40ch;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
