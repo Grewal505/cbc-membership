@@ -9,6 +9,7 @@ import { effectiveStatus, todayIST, type EffectiveStatus } from "@/lib/status";
 import ThemePicker from "./ThemePicker";
 import { ACCENTS, ACCENT_STORAGE_KEY, THEME_STORAGE_KEY } from "./accents";
 import "./member.css";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -262,6 +263,11 @@ export default async function MemberPage({
                             This page shows membership status only. It is not proof of
                             identity.
                         </p>
+                        <nav className="cbc-legal" aria-label="Legal">
+                            <Link href="/privacy">Privacy</Link>
+                            <Link href="/cookies">Cookies</Link>
+                            <Link href="/terms">Terms</Link>
+                        </nav>
                     </footer>
                 </main>
             </div>
