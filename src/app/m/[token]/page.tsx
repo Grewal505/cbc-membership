@@ -7,7 +7,7 @@ import "@fontsource/jetbrains-mono/700.css";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { effectiveStatus, todayIST, type EffectiveStatus } from "@/lib/status";
 import ThemePicker from "./ThemePicker";
-import { ACCENTS, ACCENT_STORAGE_KEY, THEME_STORAGE_KEY } from "./accents";
+import ThemeBoot from "./ThemeBoot";
 import "./member.css";
 import Link from "next/link";
 
@@ -47,10 +47,7 @@ const STATUS_UI: Record<
     },
 };
 
-// Applies the saved mode and accent before the page paints, so there is no flash.
-// Only values from the allowed list are accepted.
-const accentHues = Object.fromEntries(ACCENTS.map((a) => [a.id, a.hue]));
-const themeScript = `try{var r=document.querySelector("[data-cbc-root]");var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"||t==="dark"){r.setAttribute("data-theme",t)}var a=localStorage.getItem("${ACCENT_STORAGE_KEY}");var h=${JSON.stringify(accentHues)};if(a&&Object.prototype.hasOwnProperty.call(h,a)){r.setAttribute("data-accent",a);r.style.setProperty("--h",String(h[a]))}}catch(e){}`;
+
 
 function formatDate(iso: string) {
     return new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {
@@ -159,8 +156,7 @@ export default async function MemberPage({
             data-accent="mint"
             suppressHydrationWarning
         >
-            <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-
+            <ThemeBoot />
             <div className="cbc-wrap">
                 <header className="cbc-top">
                     <div className="cbc-brand">
