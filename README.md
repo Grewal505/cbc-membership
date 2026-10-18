@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CBC Membership
 
-## Getting Started
+Membership system for **Cyber Buffet Club (CBC)**: an admin dashboard, a database of members, and a personalized public page for each member that opens when they tap their NFC card.
 
-First, run the development server:
+Built with Next.js (App Router, TypeScript, Tailwind CSS) and Supabase, hosted on Vercel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it does
+
+- Admin login, protected by Supabase Auth and an `admins` table
+- Add, edit, search, archive and restore members
+- Dashboard with live statistics
+- Public member page at `/m/<token>`, rendered on the server. Status is worked out from the expiry date, so an expired member never shows as active
+- The public page never shows email, mobile number or admin notes
+- Dark and light mode plus a choice of accent colors on the member page
+- Privacy, cookie and terms pages
+
+## Project layout
+
+```
+src/
+  proxy.ts            sends logged-out visitors from /admin to /login
+  lib/                Supabase clients, admin check, status logic, validation
+  components/         shared components
+  app/
+    admin/            dashboard and member management
+    login/            admin login
+    m/[token]/        public member page
+    privacy/ cookies/ terms/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install Node.js (LTS) and Git.
+2. Install the packages:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+   npm install
+```
 
-## Learn More
+3. Copy `.env.example` to `.env.local` and fill in your own values. Find them in your Supabase project under **Project Settings → API Keys**.
 
-To learn more about Next.js, take a look at the following resources:
+4. Start the app:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+   npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open http://localhost:3000.
 
-## Deploy on Vercel
+## Environment variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Name | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public key, safe for the browser |
+| `SUPABASE_SECRET_KEY` | Server-only key that bypasses security rules. Never expose it |
+| `NEXT_PUBLIC_SITE_URL` | Base URL used to build member links |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Never commit `.env.local`.
+
+## Security notes
+
+- Row Level Security is on for every table with no public policies. Only the server, using the secret key, reads and writes data.
+- Every admin action calls `requireAdmin()` before doing anything.
+- A member link is an identifier, not a password. The page shows membership status only and is not proof of identity.
+
+## Deployment
+
+The site deploys to Vercel on every push to `main`. Set the four environment variables in the Vercel project, tick **Production**, and redeploy without the build cache after changing any variable that starts with `NEXT_PUBLIC_`.
+
+## Database
+
+The tables and functions are created with SQL in the Supabase SQL Editor. Keep a copy of every SQL change you run, so the database can be rebuilt from scratch.
