@@ -71,3 +71,26 @@ The site deploys to Vercel on every push to `main`. Set the four environment var
 ## Database
 
 The tables and functions are created with SQL in the Supabase SQL Editor. Keep a copy of every SQL change you run, so the database can be rebuilt from scratch.
+
+## Roadmap
+
+- [x] Admin login and route protection
+- [x] Add, edit, search, archive and restore members
+- [x] Dashboard statistics
+- [x] Public member page with dark/light mode and accent colors
+- [x] Privacy, cookie and terms pages
+- [x] Custom 404 pages
+- [x] Security headers
+- [ ] Join page with UPI payment and admin approval (database done, pages next)
+- [ ] Renew button for existing members
+- [ ] Delete member, for data deletion requests
+- [ ] Partners and benefits shown on the member page
+- [ ] Member photo uploads
+- [ ] Social links on the member page
+- [ ] Page style options (minimal and maximal)
+- [ ] Automated tests
+- [ ] Payment gateway with automatic confirmation
+
+## Changelog
+
+- **Oct 2026:** Public launch of the member system. Added the redesigned member page, theme picker, legal pages, 404 pages, security headers, and the database tables for the join and payment flow.
