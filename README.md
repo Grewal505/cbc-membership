@@ -90,7 +90,6 @@ The tables and functions are created with SQL in the Supabase SQL Editor. Keep a
 - [ ] Page style options (minimal and maximal)
 - [ ] Automated tests
 - [ ] Payment gateway with automatic confirmation
- idk at this point
 ## Changelog
 
 - **Oct 2026:** Public launch of the member system. Added the redesigned member page, theme picker, legal pages, 404 pages, security headers, and the database tables for the join and payment flow.

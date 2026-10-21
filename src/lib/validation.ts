@@ -52,3 +52,8 @@ export const editSchema = memberSchema
         message: "Expiry must be on or after the activation date",
         path: ["expires_on"],
     });
+
+
+export const joinSchema = memberSchema.extend({
+    consent: z.literal("on", { message: "Please tick the box to continue" }),
+});

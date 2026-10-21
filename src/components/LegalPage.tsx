@@ -26,6 +26,9 @@ export function LegalPage({
                     aria-label="Legal"
                     className="mt-12 flex flex-wrap gap-4 border-t border-[#7dffc4]/25 pt-6 text-sm"
                 >
+                    <Link href="/refunds" className="underline underline-offset-4">
+                        Refund policy
+                    </Link>
                     <Link href="/privacy" className="underline underline-offset-4">
                         Privacy policy
                     </Link>
