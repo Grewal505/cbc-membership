@@ -92,6 +92,36 @@ export default async function MemberDetail({
                 </p>
             </div>
 
+            <div className="space-y-3 rounded-lg bg-white p-4 text-sm shadow">
+                <p className="text-neutral-500">QR code (opens the same public page)</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    src={`/admin/members/${m.id}/qr?size=320`}
+                    alt={`QR code for ${m.membership_id}`}
+                    width={160}
+                    height={160}
+                    className="rounded border"
+                />
+                <div className="flex flex-wrap gap-2">
+                    <a
+                        href={`/admin/members/${m.id}/qr?format=png&size=1024&download=1`}
+                        className="rounded border border-neutral-300 px-3 py-1 text-sm"
+                    >
+                        Download PNG
+                    </a>
+                    <a
+                        href={`/admin/members/${m.id}/qr?format=svg&download=1`}
+                        className="rounded border border-neutral-300 px-3 py-1 text-sm"
+                    >
+                        Download SVG
+                    </a>
+                </div>
+                <p className="text-xs text-neutral-500">
+                    Use SVG for printing. Anyone can scan or copy this code, so it shows
+                    membership status only and is not proof of identity.
+                </p>
+            </div>
+
             <div className="flex flex-wrap gap-2">
                 <Link
                     href={`/admin/members/${m.id}/edit`}
