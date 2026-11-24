@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { joinSchema } from "@/lib/validation";
+import { ACCENTS } from "../m/[token]/accents";
 
 export type JoinState = {
     errors?: Record<string, string>;
@@ -22,6 +23,7 @@ export async function submitApplication(
         email: String(formData.get("email") ?? ""),
         phone: String(formData.get("phone") ?? ""),
         consent: String(formData.get("consent") ?? ""),
+        skin: String(formData.get("skin") ?? "mint"),
     };
 
     // Trap field: real people never fill this hidden input.
@@ -40,6 +42,7 @@ export async function submitApplication(
     }
 
     const { full_name, email, phone } = parsed.data;
+    const skin = ACCENTS.some((a) => a.id === values.skin) ? values.skin : "mint";
     const likeEmail = email.replace(/[\\%_]/g, (c) => "\\" + c);
     const db = createAdminClient();
 
@@ -96,6 +99,7 @@ export async function submitApplication(
                 full_name,
                 email,
                 phone,
+                skin,
                 plan_id: plan.id,
                 amount_inr: plan.price_inr,
                 duration_months: plan.duration_months,

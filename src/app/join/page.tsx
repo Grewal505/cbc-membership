@@ -23,7 +23,7 @@ export default async function JoinPage() {
                 {plan ? (
                     <>
                         <p className="mt-3 text-[#e9fff5]/80">
-                            Membership is ₹{plan.price_inr} for {plan.duration_months} months.
+                            Membership is ₹250 for {plan.duration_months} months.
                             Fill in your details, then pay by UPI on the next page.
                         </p>
                         <JoinForm />

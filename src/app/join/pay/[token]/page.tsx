@@ -96,7 +96,7 @@ function Frame({ app, children }: { app: Summary; children: ReactNode }) {
                     <p className="mt-8 text-sm text-[color:var(--pay-muted)]">
                         Membership · {app.duration_months} months
                     </p>
-                    <p className="mt-1 text-5xl font-black">₹{app.amount_inr}</p>
+                    <p className="mt-1 text-5xl font-black">₹250</p>
                     <dl className="mt-8 space-y-3 text-sm">
                         <div>
                             <dt className="text-[color:var(--pay-muted)]">Name</dt>
@@ -263,17 +263,17 @@ export default async function PayPage({
             <p className="font-mono text-xs text-[color:var(--pay-accent)]">
                 step 1 of 2
             </p>
-            <h1 className="mt-1 text-2xl font-black">Pay ₹{app.amount_inr} by UPI</h1>
+            <h1 className="mt-1 text-2xl font-black">Pay ₹250 by UPI</h1>
 
             <a href={link} className={`mt-4 md:hidden ${BTN}`}>
-                Pay ₹{app.amount_inr} with your UPI app
+                Pay ₹250 with your UPI app
             </a>
 
             <div className="mt-4 flex flex-col items-center rounded-xl bg-white p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={qr}
-                    alt={`UPI QR code to pay ₹${app.amount_inr}`}
+                    alt={`UPI QR code to pay ₹$250`}
                     width={220}
                     height={220}
                 />
@@ -305,7 +305,7 @@ export default async function PayPage({
             </dl>
 
             <p className="mt-4 rounded border border-[color:var(--pay-warn)] p-3 text-sm text-[color:var(--pay-warn)]">
-                Pay exactly ₹{app.amount_inr}. Other amounts can&apos;t be approved. If
+                Pay exactly ₹250. Other amounts can&apos;t be approved. If
                 your app asks for a note, enter the reference above.
             </p>
 
