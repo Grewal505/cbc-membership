@@ -10,6 +10,7 @@ import ThemePicker from "./ThemePicker";
 import ThemeBoot from "./ThemeBoot";
 import "./member.css";
 import Link from "next/link";
+import Offers, { type OfferView, type EventView } from "./Offers";
 
 export const dynamic = "force-dynamic";
 
@@ -141,6 +142,53 @@ export default async function MemberPage({
     const ui = STATUS_UI[status];
     const name = m.display_name?.trim() || m.full_name;
 
+    let offers: OfferView[] = [];
+    let events: EventView[] = [];
+
+    if (status === "active") {
+        const today = todayIST();
+
+        const { data: partners } = await db
+            .from("partners")
+            .select("id, name")
+            .eq("is_active", true);
+        const partnerName = new Map<string, string>(
+            (partners ?? []).map((p) => [p.id as string, p.name as string])
+        );
+
+        const { data: benefits } = await db
+            .from("benefits")
+            .select("id, partner_id, title, description, terms, starts_on, expires_on")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true });
+
+        offers = (benefits ?? [])
+            .filter(
+                (b) =>
+                    partnerName.has(b.partner_id) &&
+                    (!b.starts_on || b.starts_on <= today) &&
+                    (!b.expires_on || b.expires_on >= today)
+            )
+            .map((b) => ({
+                id: b.id,
+                partner: partnerName.get(b.partner_id) as string,
+                title: b.title,
+                description: b.description,
+                terms: b.terms,
+                expires_on: b.expires_on,
+            }));
+
+        const { data: upcoming } = await db
+            .from("events")
+            .select("id, title, description, event_date, start_time, venue")
+            .eq("is_active", true)
+            .gte("event_date", today)
+            .order("event_date", { ascending: true })
+            .limit(3);
+        events = (upcoming ?? []) as EventView[];
+    }
+
     const total = Math.max(daysBetween(m.activated_on, m.expires_on), 1);
     const left = Math.max(daysBetween(todayIST(), m.expires_on), 0);
     const pct =
@@ -242,6 +290,8 @@ export default async function MemberPage({
                         </dl>
                         <p className="cbc-term-note">{ui.message}</p>
                     </section>
+
+                    <Offers offers={offers} events={events} active={status === "active"} />
 
                     <Tape />
 

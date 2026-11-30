@@ -492,3 +492,179 @@
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
+
+
+.cbc-sec {
+    margin-top: 1.8rem;
+}
+.cbc-sec-title {
+    margin-bottom: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
+}
+.cbc-sec-title b {
+    color: var(--accent);
+    font-weight: 700;
+}
+.cbc-sec-note {
+    margin-top: 0.9rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.cbc-offer-list {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.cbc-offer {
+    position: relative;
+    overflow: hidden;
+    padding: 1rem 1.1rem 1rem 1.4rem;
+    border: 2px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--panel);
+    box-shadow: 4px 4px 0 var(--shadow);
+}
+.cbc-offer::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0.45rem;
+    background: var(--accent);
+}
+.cbc-offer-partner {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+.cbc-offer-title {
+    margin-top: 0.2rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-weight: 900;
+    font-size: 2.4rem;
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+.cbc-offer-desc {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+.cbc-offer-terms {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--line);
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+.cbc-offer-valid {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.cbc-event {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+.cbc-event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 4rem;
+    padding: 0.5rem 0.7rem;
+    border: 2px solid var(--accent);
+    border-radius: 0.7rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    line-height: 1;
+    color: var(--accent);
+}
+.cbc-event-day {
+    font-size: 2.2rem;
+}
+.cbc-event-mon {
+    margin-top: 0.15rem;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+}
+.cbc-event-title {
+    font-family: var(--font-display), Impact, sans-serif;
+    font-size: 1.7rem;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+
+/* Offer cards with expandable details */
+.cbc-deal {
+    padding: 0;
+}
+.cbc-deal-sum {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    align-items: center;
+    padding: 1rem 1.1rem 1rem 1.5rem;
+    list-style: none;
+}
+details > .cbc-deal-sum {
+    cursor: pointer;
+}
+.cbc-deal-sum::-webkit-details-marker {
+    display: none;
+}
+.cbc-deal-sum:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+    border-radius: 0.9rem;
+}
+.cbc-mono {
+    display: grid;
+    place-items: center;
+    width: 3.1rem;
+    height: 3.1rem;
+    border: 2px solid var(--accent);
+    border-radius: 0.7rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-size: 1.35rem;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--accent);
+    transform: rotate(-4deg);
+}
+.cbc-deal-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.cbc-deal-toggle {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    color: var(--muted);
+}
+.cbc-deal-toggle::after {
+    content: " +";
+}
+details[open] .cbc-deal-toggle {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+details[open] .cbc-deal-toggle::after {
+    content: " \2212";
+}
+.cbc-deal-body {
+    margin: 0 1.1rem 1.1rem 1.5rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+}
+.cbc-deal-body .cbc-offer-desc {
+    margin-top: 0;
+}
