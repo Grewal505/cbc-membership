@@ -38,6 +38,10 @@ export default async function AdminLayout({
                     <Link href="/admin/offers" className="underline-offset-4 hover:underline">
                         Offers
                     </Link>
+
+                    <Link href="/admin/downloads" className="underline-offset-4 hover:underline">
+                        Downloads
+                    </Link>
                 </nav>
                 <div className="flex items-center gap-4 text-sm">
                     <span className="text-neutral-600">{user.email}</span>

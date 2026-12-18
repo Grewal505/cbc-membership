@@ -701,3 +701,11 @@ details[open] .cbc-deal-toggle::after {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
 }
+
+
+.cbc-dl-host {
+    margin: -0.5rem 1.1rem 1rem 1.5rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}

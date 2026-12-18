@@ -11,7 +11,7 @@ import ThemeBoot from "./ThemeBoot";
 import "./member.css";
 import Link from "next/link";
 import Offers, { type OfferView, type EventView } from "./Offers";
-
+import Downloads, { type DownloadView } from "./Downloads";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -144,8 +144,18 @@ export default async function MemberPage({
 
     let offers: OfferView[] = [];
     let events: EventView[] = [];
+    let downloads: DownloadView[] = [];
 
     if (status === "active") {
+
+        const { data: res } = await db
+            .from("resources")
+            .select("id, title, description, url, button_label, made_by")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true });
+        downloads = (res ?? []) as DownloadView[];
+
         const today = todayIST();
 
         const { data: partners } = await db
@@ -298,6 +308,8 @@ export default async function MemberPage({
                         memberName={m.full_name}
                         membershipId={m.membership_id}
                     />
+
+                    <Downloads items={downloads} active={status === "active"} />
 
                     <Tape />
 
