@@ -668,3 +668,36 @@ details[open] .cbc-deal-toggle::after {
 .cbc-deal-body .cbc-offer-desc {
     margin-top: 0;
 }
+
+
+/* Events: date badge sits where the partner badge sits on offers */
+.cbc-deal-sum .cbc-event-date {
+    min-width: 3.6rem;
+}
+.cbc-deal-text .cbc-event-title {
+    display: block;
+}
+.cbc-deal-text .cbc-offer-valid {
+    display: block;
+}
+
+/* Book your spot button */
+.cbc-book {
+    display: block;
+    margin: 0 1.1rem 1.1rem 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.6rem;
+    background: var(--accent);
+    color: var(--page);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+.cbc-book:hover {
+    filter: brightness(1.08);
+}
+.cbc-book:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}

@@ -291,7 +291,13 @@ export default async function MemberPage({
                         <p className="cbc-term-note">{ui.message}</p>
                     </section>
 
-                    <Offers offers={offers} events={events} active={status === "active"} />
+                    <Offers
+                        offers={offers}
+                        events={events}
+                        active={status === "active"}
+                        memberName={m.full_name}
+                        membershipId={m.membership_id}
+                    />
 
                     <Tape />
 

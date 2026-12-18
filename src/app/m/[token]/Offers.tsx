@@ -1,4 +1,5 @@
 import { todayIST } from "@/lib/status";
+import { BOOKING_WHATSAPP } from "@/lib/contact";
 
 export type OfferView = {
     id: string;
@@ -45,6 +46,16 @@ function initials(name: string) {
     return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).slice(0, 2);
 }
 
+function bookingLink(ev: EventView, memberName: string, membershipId: string) {
+    const when =
+        fmtDate(ev.event_date) + (ev.start_time ? ` at ${fmtTime(ev.start_time)}` : "");
+    const text =
+        `Hi CBC! I'd like to book my spot for ${ev.title} on ${when}.\n` +
+        `Name: ${memberName}\n` +
+        `Member ID: ${membershipId}`;
+    return `https://wa.me/${BOOKING_WHATSAPP}?text=${encodeURIComponent(text)}`;
+}
+
 function OfferHead({ o, expandable }: { o: OfferView; expandable: boolean }) {
     return (
         <>
@@ -60,14 +71,45 @@ function OfferHead({ o, expandable }: { o: OfferView; expandable: boolean }) {
     );
 }
 
+function EventHead({ ev, expandable }: { ev: EventView; expandable: boolean }) {
+    const days = daysUntil(ev.event_date);
+    const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+
+    return (
+        <>
+      <span className="cbc-event-date" aria-hidden="true">
+        <span className="cbc-event-day">{utc(ev.event_date).getUTCDate()}</span>
+        <span className="cbc-event-mon">
+          {utc(ev.event_date)
+              .toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })
+              .toUpperCase()}
+        </span>
+      </span>
+            <span className="cbc-deal-text">
+        <span className="cbc-event-title">{ev.title}</span>
+        <span className="cbc-offer-valid">
+          {fmtDate(ev.event_date)}
+            {ev.start_time ? ` · ${fmtTime(ev.start_time)}` : ""} · {when}
+        </span>
+                {ev.venue && <span className="cbc-offer-valid">{ev.venue}</span>}
+                {expandable && <span className="cbc-deal-toggle">details</span>}
+      </span>
+        </>
+    );
+}
+
 export default function Offers({
                                    offers,
                                    events,
                                    active,
+                                   memberName,
+                                   membershipId,
                                }: {
     offers: OfferView[];
     events: EventView[];
     active: boolean;
+    memberName: string;
+    membershipId: string;
 }) {
     if (!active) {
         return (
@@ -132,32 +174,38 @@ export default function Offers({
                     </h2>
                     <ul className="cbc-offer-list">
                         {events.map((ev) => {
-                            const days = daysUntil(ev.event_date);
-                            const when =
-                                days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+                            const expandable = !!ev.description;
                             return (
-                                <li key={ev.id} className="cbc-offer cbc-event">
-                                    <div className="cbc-event-date" aria-hidden="true">
-                                        <span className="cbc-event-day">{utc(ev.event_date).getUTCDate()}</span>
-                                        <span className="cbc-event-mon">
-                      {utc(ev.event_date)
-                          .toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })
-                          .toUpperCase()}
-                    </span>
-                                    </div>
-                                    <div>
-                                        <p className="cbc-event-title">{ev.title}</p>
-                                        <p className="cbc-offer-valid">
-                                            {fmtDate(ev.event_date)}
-                                            {ev.start_time ? ` · ${fmtTime(ev.start_time)}` : ""} · {when}
-                                        </p>
-                                        {ev.venue && <p className="cbc-offer-valid">{ev.venue}</p>}
-                                        {ev.description && <p className="cbc-offer-desc">{ev.description}</p>}
-                                    </div>
+                                <li key={ev.id} className="cbc-offer cbc-deal">
+                                    {expandable ? (
+                                        <details>
+                                            <summary className="cbc-deal-sum">
+                                                <EventHead ev={ev} expandable />
+                                            </summary>
+                                            <div className="cbc-deal-body">
+                                                <p className="cbc-offer-desc">{ev.description}</p>
+                                            </div>
+                                        </details>
+                                    ) : (
+                                        <div className="cbc-deal-sum">
+                                            <EventHead ev={ev} expandable={false} />
+                                        </div>
+                                    )}
+                                    <a
+                                        className="cbc-book"
+                                        href={bookingLink(ev, memberName, membershipId)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Book your spot
+                                    </a>
                                 </li>
                             );
                         })}
                     </ul>
+                    <p className="cbc-sec-note">
+                        Booking opens WhatsApp with a message ready to send to CBC.
+                    </p>
                 </section>
             )}
         </>
