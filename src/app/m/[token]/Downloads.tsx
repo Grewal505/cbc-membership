@@ -65,7 +65,7 @@ export default function Downloads({
                         {d.description ? (
                             <details>
                                 <summary className="cbc-deal-sum">
-
+                                    <Head d={d} expandable />
                                 </summary>
                                 <div className="cbc-deal-body">
                                     <p className="cbc-offer-desc">{d.description}</p>
@@ -73,6 +73,7 @@ export default function Downloads({
                             </details>
                         ) : (
                             <div className="cbc-deal-sum">
+                                <Head d={d} expandable={false} />
                             </div>
                         )}
                         <a
