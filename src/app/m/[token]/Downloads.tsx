@@ -22,8 +22,13 @@ function initials(name: string) {
     return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).slice(0, 2);
 }
 
-function Head({ d, expandable }: { d: DownloadView; expandable: boolean }) {
-    return (
+function Head({
+                  d,
+                  expandable,
+              }: {
+    d: Omit<DownloadView, "url">;
+    expandable: boolean;
+}) {    return (
         <>
       <span className="cbc-mono" aria-hidden="true">
         {initials(d.title)}
@@ -93,6 +98,7 @@ export default function Downloads({
             <p className="cbc-sec-note">
                 Downloads are made by third parties and opened on their own sites. CBC
                 doesn&apos;t guarantee them, so only install or open what you trust.
+                Most of these projects are student made not by any organizations, so try to support.
             </p>
         </section>
     );
