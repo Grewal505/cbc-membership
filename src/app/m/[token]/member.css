@@ -709,3 +709,36 @@ details[open] .cbc-deal-toggle::after {
     color: var(--muted);
     overflow-wrap: anywhere;
 }
+
+
+.cbc-news {
+    margin-top: 1.4rem;
+}
+.cbc-news-title {
+    margin-top: 0.3rem;
+    font-family: var(--font-display), Impact, sans-serif;
+    font-size: 1.7rem;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.cbc-news-body {
+    white-space: pre-line;
+}
+.cbc-news-link {
+    display: inline-block;
+    margin-top: 0.8rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.6rem;
+    background: var(--accent);
+    color: var(--page);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.cbc-news-link:hover {
+    filter: brightness(1.08);
+}
+.cbc-news-link:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}

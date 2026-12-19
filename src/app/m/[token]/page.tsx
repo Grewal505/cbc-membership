@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { effectiveStatus, todayIST, type EffectiveStatus } from "@/lib/status";
 import ThemePicker from "./ThemePicker";
 import ThemeBoot from "./ThemeBoot";
+import Announcements, { type AnnouncementView } from "./Announcements";
 import "./member.css";
 import Link from "next/link";
 import Offers, { type OfferView, type EventView } from "./Offers";
@@ -110,7 +111,7 @@ function Tape() {
                 {[0, 1, 2, 3].map((g) => (
                     <div key={g} className="cbc-tape-group">
                         {WORDS.map((w, i) => (
-                            <span key={i}>{w} //</span>
+                            <span key={i}>{w}</span>
                         ))}
                     </div>
                 ))}
@@ -145,6 +146,7 @@ export default async function MemberPage({
     let offers: OfferView[] = [];
     let events: EventView[] = [];
     let downloads: DownloadView[] = [];
+    let announcements: AnnouncementView[] = [];
 
     if (status === "active") {
 
@@ -197,6 +199,15 @@ export default async function MemberPage({
             .order("event_date", { ascending: true })
             .limit(3);
         events = (upcoming ?? []) as EventView[];
+
+        const { data: news } = await db
+            .from("announcements")
+            .select("id, title, body, link_url, link_label, created_at")
+            .eq("is_active", true)
+            .or(`expires_on.is.null,expires_on.gte.${today}`)
+            .order("created_at", { ascending: false })
+            .limit(3);
+        announcements = (news ?? []) as AnnouncementView[];
     }
 
     const total = Math.max(daysBetween(m.activated_on, m.expires_on), 1);
@@ -230,6 +241,7 @@ export default async function MemberPage({
                 </header>
 
                 <main>
+                    <Announcements items={announcements} active={status === "active"} />
                     <article className="cbc-card" aria-label="Membership card">
                         <Circuit />
                         <div className="cbc-card-top">
